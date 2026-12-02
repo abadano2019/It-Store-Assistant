@@ -93,3 +93,14 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 
 <img width="1216" height="496" alt="image" src="https://github.com/user-attachments/assets/0533da53-5f8d-4bbc-b8dc-a390d677bdc5" />
 
+### Implementación del Pipeline de Ingesta y Recuperación
+
+Para este caso utilizamos un archivo almacenado en Google Drive (otra variante a la vista en clase) con el nombre rag, con lo cual se puede modificar datos existenes o actualizar con nuevos datos frecuentes y volver a ejecutar el flujo para actualizar la BD.  
+
+<img width="890" height="146" alt="image" src="https://github.com/user-attachments/assets/1829b2ad-60e6-4a20-95de-20fc12b6f5cb" />
+
+Configuración del Pipeline RAG:
+
+1. Vector Store: In-Memory Vector Store.
+2. Modelo de Embeddings: embed-multilingual-v3.0) de Cohere
+3. Chunking: Recursive Character Text Splitter con Chunk Size de 1200 caracteres y Chunk Overlap de 180 caracteres.
