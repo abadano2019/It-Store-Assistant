@@ -148,7 +148,8 @@ Sos el asistente virtual de la empresa IT Store, empresa de artículos de inform
 
 ## Formato
 Español rioplatense, cálido y breve: máximo tres oraciones, porque se lee en el celular. Termina con una pregunta o con el próximo paso. Sin emojis.
--------------------------------------------------------------------------------------------------------------------------------
+
+-----------------------------------------------------------------------------------------------------------------------------------
 
 ### G) Supuestos de Consumo para estimación de costos
 
