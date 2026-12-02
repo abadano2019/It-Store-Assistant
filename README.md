@@ -112,10 +112,13 @@ Configuración del Pipeline RAG:
 
 <img width="815" height="397" alt="image" src="https://github.com/user-attachments/assets/5a7c5f59-692a-47cb-bb19-0e7c95644516" />
 
+1. Entradas
 <img width="216" height="225" alt="image" src="https://github.com/user-attachments/assets/2a8b9113-4aaa-426f-b89a-cf2839830a54" />
 
+2. Procesamiento
 <img width="332" height="327" alt="image" src="https://github.com/user-attachments/assets/559c14e9-7c4c-4320-a3aa-90958f4af78a" />
 
+3. Salidas
 <img width="324" height="421" alt="image" src="https://github.com/user-attachments/assets/5a27cefc-10da-4584-8c29-dc1a7c344e75" />
 
 
