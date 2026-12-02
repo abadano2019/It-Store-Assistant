@@ -1,4 +1,4 @@
-# Tt Store Assistant
+# It Store Assistant
 ## Proyecto final de integración workflow n8n
 
 ### Definición del Caso de Negocio
