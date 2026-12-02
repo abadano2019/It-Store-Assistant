@@ -104,3 +104,7 @@ Configuración del Pipeline RAG:
 1. Vector Store: In-Memory Vector Store.
 2. Modelo de Embeddings: embed-multilingual-v3.0) de Cohere
 3. Chunking: Recursive Character Text Splitter con Chunk Size de 1200 caracteres y Chunk Overlap de 180 caracteres.
+
+<img width="1024" height="336" alt="image" src="https://github.com/user-attachments/assets/c7b4e9f9-68cd-40a1-a535-c88f2009a52d" />
+
+
