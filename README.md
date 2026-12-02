@@ -149,3 +149,32 @@ Sos el asistente virtual de la empresa IT Store, empresa de artículos de inform
 ## Formato
 Español rioplatense, cálido y breve: máximo tres oraciones, porque se lee en el celular. Termina con una pregunta o con el próximo paso. Sin emojis.
 
+
+### Supuestos de Consumo para estimación de costos
+
+1. Agente Principal (openai/gpt-oss-120b):
+	• 7.200 turnos/mes (2.400 consultas × 3 mensajes promedio).
+	• 1.850 tokens de entrada por turno (700 de System Prompt y definición de Tools + 400 de historial de memoria + 600 de 3 fragmentos RAG + 150 del mensaje del usuario) = 13.320.000 tokens/mes.
+	• 220 tokens de salida por turno (respuesta comercial/técnica promedio) = 1.584.000 tokens/mes.
+2. Embeddings (Cohere embed-multilingual-v3.0):
+	• Consultas entrantes: 7.200 mensajes × 40 tokens promedio por búsqueda = 288.000 tokens/mes.
+	• Indexación del catálogo: 500 productos × 600 tokens por ficha (300.000 tokens) × 4 actualizaciones al mes = 1.200.000 tokens/mes.
+	• Total Embeddings: 1.488.000 tokens/mes.
+
+#### Cálculo de Tokens y Costos Mensuales
+
+Para openai/gpt-oss-120b se toman las tarifas estándar de proveedores de inferencia rápida como Groq ($0,15 por 1M de tokens de entrada y $0,60 por 1M de salida), y para Cohere Embed v3 Multilingual su tarifa oficial de pago ($0,10 por 1M de tokens):
+
+Componente / Paso IA	Modelo Asignado	Tokens Entrada / Mes	Tokens Salida / Mes	Tarifa Ref. (In / Out por 1M)	Costo Mensual (USD)
+1. Agente Principal (Core)	openai/gpt-oss-120b	13.320.000	1.584.000	USD 0,15 / USD 0,60	USD 2,95
+2. Embeddings (RAG + Catálogo)	Cohere embed-multilingual-v3.0	1.488.000	—	USD 0,10 / —	USD 0,15
+TOTAL (Tarifa Comercial)	—	14.808.000	1.584.000	—	USD 3,10
+
+(Nota sobre Cohere Free Tier: Si utilizas la API gratuita de Cohere para desarrollo/bajo volumen, los 1.488.000 tokens de embeddings representan unas 1.500–2.000 llamadas mensuales distribuidas en el mes, por lo que entran dentro de los límites gratuitos si no superas el límite de peticiones por minuto al re-indexar el catálogo; en ese caso el costo mensual baja a USD 2,95).
+
+3. Impacto en el Presupuesto Operativo (OPEX)
+
+• Consumo directo de IA (gpt-oss-120b + Cohere): USD 3,10 / mes.
+• Margen disponible respecto al OPEX del ROI (USD 120/mes): Quedan USD 116,90/mes libres para cubrir el VPS/hosting de n8n, la base vectorial, costos de mensajería (WhatsApp API) y contingencias por picos de demanda.
+• Ventaja adicional en gpt-oss-120b: Si tu proveedor soporta Prompt Caching (tarifa de entrada en caché de $0,075/1M), la porción fija del System Prompt y las herramientas (~700 tokens por turno) reduce aún más la factura mensual a unos USD 2,57/mes.
+
