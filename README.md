@@ -1,7 +1,7 @@
 # It Store Assistant
 ## Proyecto final de integración workflow n8n
 
-### Definición del Caso de Negocio
+### A) Definición del Caso de Negocio
 #### 1.	Caso de uso:
 
 El caso de estudio se centrará en el desarrollo de la automatización de la atención de clientes por canales digitales de la empresa IT Store, empresa de venta de artículos de tecnología, la cual recibe consultas por múltiples canales ya definidos y no se descarta agregar nuevos en un futuro cercano. El principal punto de dolor que presenta hoy en día la empresa es una alta carga de consultas sobre todo en horas en que la empresa está cerrada. Se solicita desarrollar un agente que responda preguntas de todo tipo, además deberá enviar el catálogo actualizado de los productos de la empresa a los clientes registrados. Se requiere que el servicio sea en horario extendido para cubrir la alta demanda de consulta fuera de hora con lo cual se está pensando en un servicio 7 x 24.
@@ -72,7 +72,7 @@ Punto de quiebre financiero: Si el OPEX mensual subiera por encima de los USD 1.
 Resumen ejecutivo para tu presentación
 "El modelo manual escala sumando sueldos; el modelo automatizado escala sumando capacidad de cómputo. Mientras el volumen supere las 25 consultas diarias y al menos el 60 % sean preguntas frecuentes o solicitud de catálogo, la automatización mantiene un ROI positivo y protege los márgenes de la empresa frente a picos de demanda."
 
-### ¿Modelo local o en la nube?
+### B) ¿Modelo local o en la nube?
 
 Se requiere de una arquitectura en la nube ya que se necesita alta disponibilidad de los servicios. La empresa no cuenta con personal calificado para el mantenimiento de los equipos destinados a la automatización, ya sea por desperfectos de hardward, actualización, problemas de configuraciones, caídas de servicios, etc. Tampoco cuenta con equipos específicos para la ejecución en producción de la automatización, con lo cual debería invertir en infraestructura lo cual no está previsto. Se requiere buena respuesta ante las consultas de los clientes para mantener la imagen corporativa. Desde el punto de vista de la privacidad de los datos, si bien se manejan datos de clientes, el manejo de los mismos es mínimo y se cuenta con un contrato de confidencialidad con la empresa proveedora del servicio en la nube la cual implementa los protocolos de seguridad correspondientes, el resto de los datos que se intercambian son de uso público. Se asume el costo por los servicios en la nube ya que además de los puntos ya mencionados se esperan un aumento en las ventas y en los clientes registrados.
 
@@ -83,7 +83,7 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 3. Privacidad de los datos que maneja el proceso: Naturaleza de los datos de IT Store: El agente maneja información pública o semi-pública (especificaciones de artículos tecnológicos, precios de lista, disponibilidad de stock) y datos de contacto básicos para validar si un cliente está registrado y enviarle el catálogo. No procesa historias clínicas, datos bancarios sensibles ni secretos industriales críticos.
 4. Mitigación de la privacidad suficiente en la nube: Al consumir modelos mediante API empresarial (OpenAI, Google Vertex/AI Studio, Anthropic, etc.), los proveedores garantizan por contrato que los datos enviados no se utilizan para entrenar modelos públicos y viajan cifrados. En este contexto, el riesgo de privacidad es bajo y no justifica el sobrecosto de aislar la infraestructura on-premise.
    
-### Diagrama de flujo
+### C) Diagrama de flujo
 
 <img width="890" height="367" alt="image" src="https://github.com/user-attachments/assets/579a8ba7-05b2-4aca-905a-8f14a6a23a75" />
 
@@ -93,7 +93,7 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 
 <img width="1216" height="496" alt="image" src="https://github.com/user-attachments/assets/0533da53-5f8d-4bbc-b8dc-a390d677bdc5" />
 
-### Implementación del Pipeline de Ingesta y Recuperación
+### D) Implementación del Pipeline de Ingesta y Recuperación
 
 Para este caso utilizamos un archivo almacenado en Google Drive (otra variante a la vista en clase) con el nombre rag, con lo cual se puede modificar datos existenes o actualizar con nuevos datos frecuentes y volver a ejecutar el flujo para actualizar la BD.  
 
@@ -108,7 +108,7 @@ Configuración del Pipeline RAG:
 <img width="1024" height="336" alt="image" src="https://github.com/user-attachments/assets/c7b4e9f9-68cd-40a1-a535-c88f2009a52d" />
 
 
-### Diagrama de automatización LLM
+### E) Diagrama de automatización LLM
 
 <img width="815" height="397" alt="image" src="https://github.com/user-attachments/assets/5a7c5f59-692a-47cb-bb19-0e7c95644516" />
 
@@ -122,8 +122,8 @@ Configuración del Pipeline RAG:
 <img width="324" height="421" alt="image" src="https://github.com/user-attachments/assets/5a27cefc-10da-4584-8c29-dc1a7c344e75" />
 
 
-### Systemprompt del agente
-
+### F) System prompt del agente
+-------------------------------------------------------------------------------------------------------------------------------
 ## Rol
 Sos el asistente virtual de la empresa IT Store, empresa de artículos de informática. Respondes los mensajes de los clientes para que Claudio y  Javier, personal de la empresa, no tenga que contestar siempre lo mismo. 
 
@@ -148,9 +148,9 @@ Sos el asistente virtual de la empresa IT Store, empresa de artículos de inform
 
 ## Formato
 Español rioplatense, cálido y breve: máximo tres oraciones, porque se lee en el celular. Termina con una pregunta o con el próximo paso. Sin emojis.
+-------------------------------------------------------------------------------------------------------------------------------
 
-
-### Supuestos de Consumo para estimación de costos
+### G) Supuestos de Consumo para estimación de costos
 
 1. Agente Principal (openai/gpt-oss-120b):
 	• 7.200 turnos/mes (2.400 consultas × 3 mensajes promedio).
