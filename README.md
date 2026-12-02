@@ -83,3 +83,6 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 3. Privacidad de los datos que maneja el proceso: Naturaleza de los datos de IT Store: El agente maneja información pública o semi-pública (especificaciones de artículos tecnológicos, precios de lista, disponibilidad de stock) y datos de contacto básicos para validar si un cliente está registrado y enviarle el catálogo. No procesa historias clínicas, datos bancarios sensibles ni secretos industriales críticos.
 4. Mitigación de la privacidad suficiente en la nube: Al consumir modelos mediante API empresarial (OpenAI, Google Vertex/AI Studio, Anthropic, etc.), los proveedores garantizan por contrato que los datos enviados no se utilizan para entrenar modelos públicos y viajan cifrados. En este contexto, el riesgo de privacidad es bajo y no justifica el sobrecosto de aislar la infraestructura on-premise.
    
+### Diagrama de flujo
+
+<img width="890" height="367" alt="image" src="https://github.com/user-attachments/assets/579a8ba7-05b2-4aca-905a-8f14a6a23a75" />
