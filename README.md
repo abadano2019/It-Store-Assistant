@@ -86,3 +86,10 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 ### Diagrama de flujo
 
 <img width="890" height="367" alt="image" src="https://github.com/user-attachments/assets/579a8ba7-05b2-4aca-905a-8f14a6a23a75" />
+
+<img width="602" height="286" alt="image" src="https://github.com/user-attachments/assets/e319f977-1d5c-4b7c-a371-2e3536de047c" />
+
+<img width="802" height="534" alt="image" src="https://github.com/user-attachments/assets/c734e8b5-1476-4d49-bb16-60ca13b640f8" />
+
+<img width="1216" height="496" alt="image" src="https://github.com/user-attachments/assets/0533da53-5f8d-4bbc-b8dc-a390d677bdc5" />
+
