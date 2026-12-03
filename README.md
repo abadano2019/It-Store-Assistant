@@ -267,5 +267,4 @@ Sí, contamos con taller propio para diagnóstico, mantenimiento preventivo, lim
 Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsApp o en nuestra tienda física para ayudarte a elegir el equipo que mejor se adapte a tu presupuesto y necesidades.
 
 
-<img width="869" height="713" alt="image" src="https://github.com/user-attachments/assets/938379a2-38df-4d6a-8464-b66388783b29" />
-
+<img width="869" height="713" alt="image" src="https://github.com/user-attachments/assets/8b381aa1-6d44-41ee-a45e-c75b48e6514a" />
