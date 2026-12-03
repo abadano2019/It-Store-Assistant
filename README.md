@@ -195,49 +195,34 @@ B.	Activar salida de error (Continue Using Error Output): En el mismo nodo AI Ag
 A.	El mayor riesgo es la pérdida total en memoria: si el servidor de n8n se reinicia o actualiza, la memoria RAM se vacía por completo. El nodo buscar_en_RAG no dará timeout, pero devolverá 0 documentos siempre, haciendo que el agente diga que no sabe nada aunque el flujo parezca funcionar. 
 B.	Timeout / Bloqueo de herramienta: Si el subnodo Embeddings Cohere (búsqueda) tarda demasiado o falla al generar el vector de la pregunta, el agente puede quedar esperando o abortar.
 ###### Para mitigarlo:
-En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG.
-Tomar en cuenta a mediano plazo, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren tus datos.
+En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG. Tomar en cuenta a mediano plazo, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren tus datos.
 
-4. Respuestas nulas, vacías o mal formateadas del LLM (Groq)
-•	Riesgo en el Switch y nodos de salida: Si Groq Chat Model devuelve una respuesta vacía (""), null, o si se queda atrapado llamando a una herramienta sin generar texto final, el AI Agent pasará un campo output vacío al Switch. Cuando el Switch intente enviar ese texto vacío a Telegram (sendMessage) o Gmail (send), esas APIs fallarán con un error 400 Bad Request (message text is empty).
-•	Riesgo de saturación de memoria (Simple Memory): Si un usuario escribe mensajes muy largos por correo (Gmail) o hace muchas consultas seguidas por Telegram, Simple Memory acumulará demasiado historial y superará la ventana de contexto de Groq, provocando un fallo silencioso o respuesta nula.
-•	Cómo mitigarlo:
-o	Limita la ventana de memoria: En el subnodo Simple Memory, configura Context Window Length en 5 (para que solo recuerde los últimos 5 turnos y no sature los tokens de Groq).
-o	Validación antes del Switch: Agrega una condición o expresión de respaldo en los nodos de salida (Responder por Telegram y Gmail), por ejemplo: {{ $json.output || "Lo siento, no pude procesar tu consulta. ¿Podrías reformularla?" }}. Así garantizas que nunca se envíe un mensaje vacío que rompa las APIs de salida.
+###### 3. Respuestas nulas, vacías o mal formateadas del LLM (Groq)
+A. Si Groq Chat Model devuelve una respuesta vacía (""), null, o si se queda atrapado llamando a una herramienta sin generar texto final, el AI Agent pasará un campo output vacío al Switch. Cuando el Switch intente enviar ese texto vacío a Telegram (sendMessage) o Gmail (send), esas APIs fallarán con un error 400 Bad Request (message text is empty).
+B. Riesgo de saturación de memoria (Simple Memory): Si un usuario escribe mensajes muy largos por correo (Gmail) o hace muchas consultas seguidas por Telegram, Simple Memory acumulará demasiado historial y superará la ventana de contexto de Groq, provocando un fallo silencioso o respuesta nula.
+###### Para mitigarlo:
+Limitar la ventana de memoria: En el subnodo Simple Memory, se configura Context Window Length en 5 (para que solo recuerde los últimos 5 mensajes y no sature los tokens de Groq).
+Validación de mensajes vacios: se agrega una expresión de respaldo en los nodos de salida (Responder por Telegram y Gmail), "Por algún motivo que desconocemos no hemos recibo tu mensaje, por favor vuelve a enviarlo en unos minutos" así garantizas que nunca se envíe un mensaje vacío.
 
-5. Bonus: Posible error de ruteo en el Switch
-•	Como tienes 3 nodos Set_data_* distintos entrando al mismo AI Agent, asegúrate de que los tres normalicen exactamente el mismo campo identificador de origen (por ejemplo, canal: "telegram", canal: "form", canal: "gmail") y el chatId o email de destino.
-•	Si el AI Agent sobrescribe el JSON de salida y solo devuelve { "output": "..." }, el Switch perderá el dato del canal original y fallará al elegir por dónde responder (deberás referenciar directamente el nodo Set_data activo o activar Keep Only Set / combinar datos antes del Switch).
-Si quieres, envíame una captura de:
-•	La configuración interna del Switch
-•	O los campos que defines dentro de tus nodos Set_data
-Con eso verificamos que al salir del AI Agent no se pierda el canal ni el destinatario al que hay que responder.
+### Justificación de porque se requiere un Agente IA con RAG
 
-Justificación de porque se requiere un Agente IA con RAG
-Este proceso requiere un AI Agent con RAG porque un nodo de IA simple (como Basic LLM Chain) es lineal: solo recibe un texto y devuelve una respuesta basándose en su entrenamiento general, sin memoria, sin acceso a tus documentos privados y sin capacidad de interactuar con tus sistemas.
-En tu arquitectura multicanal (Telegram, Formulario y Gmail), un nodo simple resultaría insuficiente por cuatro razones técnicas concretas:
+El proceso requiere un AI Agent con RAG porque un nodo de IA simple (como Basic LLM Chain) es lineal, solo recibe un texto y devuelve una respuesta basándose en su entrenamiento general, sin memoria, sin acceso a tus documentos privados y sin capacidad de interactuar con tus sistemas.
+En la arquitectura multicanal (Telegram, Formulario y Gmail) propuesta, un nodo simple resultaría insuficiente por cuatro razones técnicas concretas:
+
 1. Acceso dinámico a datos privados (Por qué hace falta RAG)
-•	El límite del nodo simple: Un modelo de lenguaje por sí solo no conoce tus productos, precios ni políticas internas. Si intentaras pegarle todo el documento Word dentro del prompt en cada consulta, saturarías rápidamente los límites de tokens por minuto de la capa gratuita de Groq, aumentarías el tiempo de respuesta y provocarías alucinaciones.
-•	La ventaja del RAG: Al usar Simple Vector Store (buscar_en_RAG) con los embeddings de Cohere, el sistema filtra semánticamente y recupera únicamente los fragmentos (chunks) exactos relacionados con la duda del cliente, manteniendo el consumo de tokens bajo y permitiendo actualizar la base de conocimiento con solo editar el archivo en Google Drive.
-2. Autonomía para ejecutar acciones y usar herramientas (Por qué hace falta un AI Agent)
-•	El límite del nodo simple: Solo genera texto; no puede consultar bases de datos externas ni disparar flujos secundarios por iniciativa propia.
-•	La ventaja del AI Agent: Actúa como un orquestador que razona qué necesita hacer según la intención del mensaje. En tu flujo, el agente decide dinámicamente si debe buscar información en el RAG, consultar o registrar datos en Google Sheets (Clientes, buscar_contacto) o ejecutar el sub-workflow enviar_catalogo antes de redactar la respuesta final.
-3. Continuidad en la conversación (Memoria por sesión)
-•	El límite del nodo simple: Trata cada mensaje como un evento aislado. Si un usuario pregunta por un artículo en Telegram y luego escribe "¿Tienen envío a domicilio para ese?", un nodo simple no sabría de qué producto habla.
-•	La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
-Resumen comparativo
-Característica	Nodo de IA Simple	AI Agent + RAG (Tu flujo)
-Fuente de conocimiento	Conocimiento público y estático	Documentos propios y actualizables desde Drive
-Eficiencia de tokens	Baja (requiere enviar todo el contexto siempre)	Alta (recupera solo los chunks relevantes)
-Ejecución de tareas	Solo redacta texto	Consulta Google Sheets, busca en RAG y envía catálogos
-Contexto de chat	Sin historial entre mensajes	Mantiene memoria por usuario y canal
-Si estás armando la documentación o presentación de este proyecto, dime si quieres profundizar en algún punto específico, como:
-•	Arquitectura y flujo de datos
-•	Optimización de costos y límites de API (Groq / Cohere)
-•	Escalabilidad futura (por ejemplo, migración de memoria RAM a base de datos persistente)
-Probar sin personalización
+Con nodo simple: el modelo de lenguaje por sí solo no conoce los productos, precios ni políticas internas con lo cual habría que pegarle todo el documento con los datos dentro del prompt en cada consulta lo que generaría una rápida saturación de los límites de tokens por minuto de la capa gratuita de Groq, aumentando los tiempos de respuesta y alucinaciones.
+La ventaja del RAG: Al usar Simple Vector Store (buscar_en_RAG) con los embeddings de Cohere, el sistema filtra semánticamente y recupera únicamente los fragmentos (chunks) exactos relacionados con la duda del cliente, manteniendo el consumo de tokens bajo y permitiendo actualizar la base de conocimiento con solo editar el archivo en Google Drive.
 
-Justificación del vector store y embedings
+2. Autonomía para ejecutar acciones y usar herramientas (Por qué hace falta un AI Agent)
+Con nodo simple: Solo genera texto; no puede consultar bases de datos externas ni disparar flujos secundarios por iniciativa propia.
+La ventaja del AI Agent: El agente actúa como un orquestador que razona según la intención del mensaje, decide dinámicamente si debe buscar información en el RAG, consultar o registrar datos en Google Sheets (Clientes, buscar_contacto) o ejecutar el sub-workflow enviar_catalogo antes de redactar la respuesta final.
+
+3. Continuidad en la conversación (Memoria por sesión)
+Con nodo simple: Cada mensaje es un evento aislado. Si un usuario pregunta por un artículo y luego consulta si tienen envio a domicilio ara ese articulo, un nodo simple no sabría de qué producto habla.
+La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
+
+### Justificación del vector store y embedings 
+
 1. Elección del Vector Store: Simple Vector Store (In-Memory)
 La decisión de utilizar el almacenamiento vectorial en memoria RAM (Simple Vector Store bajo la clave vector_store_key) se justifica por las características del volumen de datos y la arquitectura del proyecto:
 •	Latencia mínima (Zero-Network Overhead): Al residir los vectores directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos (como Pinecone, Qdrant o Supabase), acelerando el tiempo de respuesta final al usuario.
