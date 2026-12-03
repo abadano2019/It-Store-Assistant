@@ -251,5 +251,48 @@ El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y or
 ###### Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): 
 Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
 
+### Información para el RAG
+
+Preguntas Frecuentes (FAQ) – IT Store
+
+1. Compras y Pedidos
+•	¿Cómo realizo una compra en la tienda online?
+Selecciona los productos que deseas, agrégalos al carrito de compras y haz clic en "Finalizar compra". Luego, completa tus datos de envío, elige el método de pago y confirma tu pedido.
+•	¿Puedo modificar o cancelar mi pedido después de haberlo realizado?
+Sí, siempre y cuando el pedido aún no haya sido despachado. Contáctanos lo antes posible a través de nuestro canal de soporte con tu número de orden para gestionar el cambio.
+•	¿Los precios incluyen impuestos?
+Sí, todos los precios publicados en nuestro sitio web ya incluyen el IVA y los impuestos correspondientes.
+•	¿Realizan ventas a mayoristas o a empresas?
+Sí, contamos con un departamento de atención corporativa. Puedes solicitar cotizaciones especiales por volumen escribiendo a [correo de ventas corporativas].
+2. Métodos de Pago y Facturación
+•	¿Qué métodos de pago aceptan?
+Aceptamos tarjetas de crédito y débito, transferencias bancarias, depósitos y billeteras virtuales.
+•	¿Puedo pagar en cuotas?
+Sí, ofrecemos planes de financiación con tarjetas de crédito seleccionadas. Puedes consultar las promociones vigentes al momento de realizar el pago.
+•	¿Qué tipo de factura emiten?
+Emitimos facturas para consumidor final y facturas con RUT/datos fiscales para empresas. Asegúrate de ingresar correctamente tus datos de facturación antes de confirmar la compra.
+3. Envíos y Entregas
+•	¿Hacen envíos a todo el país?
+Sí, realizamos envíos a todo el territorio nacional a través de empresas de logística certificadas.
+•	¿Cuánto tarda en llegar mi pedido?
+Los pedidos dentro de la ciudad suelen entregarse en un plazo de 24 a 48 horas hábiles. Para el resto del país, el tiempo estimado es de 2 a 5 días hábiles una vez confirmado el pago.
+•	¿Puedo retirar mi compra en el local?
+Sí, puedes seleccionar la opción "Retiro en tienda" sin costo adicional. Te notificaremos por correo electrónico o WhatsApp cuando tu pedido esté listo para ser retirado.
+•	¿Cómo hago el seguimiento de mi envío?
+Una vez que tu paquete sea despachado, recibirás un correo electrónico con el código de seguimiento y el enlace de la empresa de transporte.
+4. Garantías, Cambios y Devoluciones
+•	¿Los productos tienen garantía?
+Todos nuestros productos son nuevos, originales y cuentan con garantía oficial. El plazo varía según el fabricante y el tipo de artículo (generalmente entre 6 meses y 3 años).
+•	¿Qué hago si un producto llega fallado o dañado?
+Tienes un plazo de [X] días desde la recepción para reportar fallas de fábrica o daños ocurridos durante el transporte. Contáctanos enviando fotos o videos del problema y gestionaremos el cambio inmediato sin costo.
+•	¿Puedo devolver un producto si me arrepentí de la compra?
+Aceptamos devoluciones dentro de los [X] días posteriores a la entrega, siempre que el producto se encuentre sin uso, en perfectas condiciones y con su empaque original cerrado y sellado.
+5. Servicio Técnico y Asesoramiento
+•	¿Ofrecen servicio de armado de PC a medida?
+Sí, si compras los componentes con nosotros, nuestro equipo técnico puede encargarse del ensamblaje, instalación del sistema operativo y pruebas de rendimiento.
+•	¿Tienen servicio técnico para reparaciones fuera de garantía?
+Sí, contamos con taller propio para diagnóstico, mantenimiento preventivo, limpieza y reparación de equipos informáticos.
+•	No sé qué producto elegir, ¿me pueden asesorar?
+Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsApp o en nuestra tienda física para ayudarte a elegir el equipo que mejor se adapte a tu presupuesto y necesidades.
 
 
