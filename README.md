@@ -185,16 +185,16 @@ TOTAL (Tarifa Comercial)	—	14.808.000	1.584.000	—	USD 3,10
 La arquitectura se centraliza en tres disparadores como punto de ingreso de datos (Telegram, Formulario de contacto, y correos de Gmail), utiliza un AI Agent conectado a Groq + Cohere + Simple Vector Store (buscar_en_RAG), y un Switch de salida para organizar las salidas.
 Los puntos críticos de fallo a tener en cuenta para el manejo de errores son:
 
-1. Fallos en las APIs externas (Groq, Cohere Trial y Google Sheets)
-•	Riesgo principal: Si alguna de las API devuelve un error 429 Too Many Requests o 503 Service Unavailable, el AI Agent detendrá toda la ejecución y el usuario no recibirá ningún aviso por Telegram ni por correo. Además, las herramientas de Google Sheets (Clientes y buscar_contacto) y el sub-workflow (enviar_catalogo) también pueden fallar por cuotas de API.
-Para mitigarlo:
+###### 1. Fallos en las APIs externas (Groq, Cohere Trial y Google Sheets)
+Si alguna de las API devuelve un error 429 Too Many Requests o 503 Service Unavailable, el AI Agent detendrá toda la ejecución y el usuario no recibirá ningún aviso por Telegram ni por correo. Además, las herramientas de Google Sheets (Clientes y buscar_contacto) y el sub-workflow (enviar_catalogo) también pueden fallar por cuotas de API.
+###### Para mitigarlo:
 A.	Activar Retry On Fail: En el nodo AI Agent (en la pestaña Settings), se activa Retry On Fail con Max Tries: 3 y Wait Between Tries 3000 ms. Esto absorbe automáticamente microcortes o límites momentáneos de Groq/Cohere.
 B.	Activar salida de error (Continue Using Error Output): En el mismo nodo AI Agent (Settings > On Error), se selecciona Continue (using error output). Esto creará una segunda salida roja en el nodo del agente, la conecta a un mensaje de respuesta amigable ("En este momento tengo alta demanda, por favor intenta de nuevo en unos minutos").
 
-2. Riesgos y "Timeouts" en el Vector Store (buscar_en_RAG)
+###### 2. Riesgos y "Timeouts" en el Vector Store (buscar_en_RAG)
 A.	El mayor riesgo es la pérdida total en memoria: si el servidor de n8n se reinicia o actualiza, la memoria RAM se vacía por completo. El nodo buscar_en_RAG no dará timeout, pero devolverá 0 documentos siempre, haciendo que el agente diga que no sabe nada aunque el flujo parezca funcionar. 
 B.	Timeout / Bloqueo de herramienta: Si el subnodo Embeddings Cohere (búsqueda) tarda demasiado o falla al generar el vector de la pregunta, el agente puede quedar esperando o abortar.
-Para mitigarlo:
+###### Para mitigarlo:
 En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG.
 Tomar en cuenta a mediano plazo, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren tus datos.
 
