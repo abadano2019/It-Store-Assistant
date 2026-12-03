@@ -179,3 +179,88 @@ TOTAL (Tarifa Comercial)	—	14.808.000	1.584.000	—	USD 3,10
 • Margen disponible respecto al OPEX del ROI (USD 120/mes): Quedan USD 116,90/mes libres para cubrir el VPS/hosting de n8n, la base vectorial, costos de mensajería (WhatsApp API) y contingencias por picos de demanda.
 • Ventaja adicional en gpt-oss-120b: Si tu proveedor soporta Prompt Caching (tarifa de entrada en caché de $0,075/1M), la porción fija del System Prompt y las herramientas (~700 tokens por turno) reduce aún más la factura mensual a unos USD 2,57/mes.
 
+
+### H) Manejo de errores
+
+La arquitectura se centraliza en tres disparadores como punto de ingreso de datos (Telegram, Formulario de contacto, y correos de Gmail), utiliza un AI Agent conectado a Groq + Cohere + Simple Vector Store (buscar_en_RAG), y un Switch de salida para organizar las salidas.
+Los puntos críticos de fallo a tener en cuenta para el manejo de errores son:
+
+1. Fallos en las APIs externas (Groq, Cohere Trial y Google Sheets)
+•	Riesgo principal: Si alguna de las API devuelve un error 429 Too Many Requests o 503 Service Unavailable, el AI Agent detendrá toda la ejecución y el usuario no recibirá ningún aviso por Telegram ni por correo. Además, las herramientas de Google Sheets (Clientes y buscar_contacto) y el sub-workflow (enviar_catalogo) también pueden fallar por cuotas de API.
+Para mitigarlo:
+A.	Activar Retry On Fail: En el nodo AI Agent (en la pestaña Settings), se activa Retry On Fail con Max Tries: 3 y Wait Between Tries 3000 ms. Esto absorbe automáticamente microcortes o límites momentáneos de Groq/Cohere.
+B.	Activar salida de error (Continue Using Error Output): En el mismo nodo AI Agent (Settings > On Error), se selecciona Continue (using error output). Esto creará una segunda salida roja en el nodo del agente, la conecta a un mensaje de respuesta amigable ("En este momento tengo alta demanda, por favor intenta de nuevo en unos minutos").
+
+2. Riesgos y "Timeouts" en el Vector Store (buscar_en_RAG)
+A.	El mayor riesgo es la pérdida total en memoria: si el servidor de n8n se reinicia o actualiza, la memoria RAM se vacía por completo. El nodo buscar_en_RAG no dará timeout, pero devolverá 0 documentos siempre, haciendo que el agente diga que no sabe nada aunque el flujo parezca funcionar. 
+B.	Timeout / Bloqueo de herramienta: Si el subnodo Embeddings Cohere (búsqueda) tarda demasiado o falla al generar el vector de la pregunta, el agente puede quedar esperando o abortar.
+Para mitigarlo:
+En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG.
+Tomar en cuenta a mediano plazo, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren tus datos.
+
+4. Respuestas nulas, vacías o mal formateadas del LLM (Groq)
+•	Riesgo en el Switch y nodos de salida: Si Groq Chat Model devuelve una respuesta vacía (""), null, o si se queda atrapado llamando a una herramienta sin generar texto final, el AI Agent pasará un campo output vacío al Switch. Cuando el Switch intente enviar ese texto vacío a Telegram (sendMessage) o Gmail (send), esas APIs fallarán con un error 400 Bad Request (message text is empty).
+•	Riesgo de saturación de memoria (Simple Memory): Si un usuario escribe mensajes muy largos por correo (Gmail) o hace muchas consultas seguidas por Telegram, Simple Memory acumulará demasiado historial y superará la ventana de contexto de Groq, provocando un fallo silencioso o respuesta nula.
+•	Cómo mitigarlo:
+o	Limita la ventana de memoria: En el subnodo Simple Memory, configura Context Window Length en 5 (para que solo recuerde los últimos 5 turnos y no sature los tokens de Groq).
+o	Validación antes del Switch: Agrega una condición o expresión de respaldo en los nodos de salida (Responder por Telegram y Gmail), por ejemplo: {{ $json.output || "Lo siento, no pude procesar tu consulta. ¿Podrías reformularla?" }}. Así garantizas que nunca se envíe un mensaje vacío que rompa las APIs de salida.
+
+5. Bonus: Posible error de ruteo en el Switch
+•	Como tienes 3 nodos Set_data_* distintos entrando al mismo AI Agent, asegúrate de que los tres normalicen exactamente el mismo campo identificador de origen (por ejemplo, canal: "telegram", canal: "form", canal: "gmail") y el chatId o email de destino.
+•	Si el AI Agent sobrescribe el JSON de salida y solo devuelve { "output": "..." }, el Switch perderá el dato del canal original y fallará al elegir por dónde responder (deberás referenciar directamente el nodo Set_data activo o activar Keep Only Set / combinar datos antes del Switch).
+Si quieres, envíame una captura de:
+•	La configuración interna del Switch
+•	O los campos que defines dentro de tus nodos Set_data
+Con eso verificamos que al salir del AI Agent no se pierda el canal ni el destinatario al que hay que responder.
+
+Justificación de porque se requiere un Agente IA con RAG
+Este proceso requiere un AI Agent con RAG porque un nodo de IA simple (como Basic LLM Chain) es lineal: solo recibe un texto y devuelve una respuesta basándose en su entrenamiento general, sin memoria, sin acceso a tus documentos privados y sin capacidad de interactuar con tus sistemas.
+En tu arquitectura multicanal (Telegram, Formulario y Gmail), un nodo simple resultaría insuficiente por cuatro razones técnicas concretas:
+1. Acceso dinámico a datos privados (Por qué hace falta RAG)
+•	El límite del nodo simple: Un modelo de lenguaje por sí solo no conoce tus productos, precios ni políticas internas. Si intentaras pegarle todo el documento Word dentro del prompt en cada consulta, saturarías rápidamente los límites de tokens por minuto de la capa gratuita de Groq, aumentarías el tiempo de respuesta y provocarías alucinaciones.
+•	La ventaja del RAG: Al usar Simple Vector Store (buscar_en_RAG) con los embeddings de Cohere, el sistema filtra semánticamente y recupera únicamente los fragmentos (chunks) exactos relacionados con la duda del cliente, manteniendo el consumo de tokens bajo y permitiendo actualizar la base de conocimiento con solo editar el archivo en Google Drive.
+2. Autonomía para ejecutar acciones y usar herramientas (Por qué hace falta un AI Agent)
+•	El límite del nodo simple: Solo genera texto; no puede consultar bases de datos externas ni disparar flujos secundarios por iniciativa propia.
+•	La ventaja del AI Agent: Actúa como un orquestador que razona qué necesita hacer según la intención del mensaje. En tu flujo, el agente decide dinámicamente si debe buscar información en el RAG, consultar o registrar datos en Google Sheets (Clientes, buscar_contacto) o ejecutar el sub-workflow enviar_catalogo antes de redactar la respuesta final.
+3. Continuidad en la conversación (Memoria por sesión)
+•	El límite del nodo simple: Trata cada mensaje como un evento aislado. Si un usuario pregunta por un artículo en Telegram y luego escribe "¿Tienen envío a domicilio para ese?", un nodo simple no sabría de qué producto habla.
+•	La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
+Resumen comparativo
+Característica	Nodo de IA Simple	AI Agent + RAG (Tu flujo)
+Fuente de conocimiento	Conocimiento público y estático	Documentos propios y actualizables desde Drive
+Eficiencia de tokens	Baja (requiere enviar todo el contexto siempre)	Alta (recupera solo los chunks relevantes)
+Ejecución de tareas	Solo redacta texto	Consulta Google Sheets, busca en RAG y envía catálogos
+Contexto de chat	Sin historial entre mensajes	Mantiene memoria por usuario y canal
+Si estás armando la documentación o presentación de este proyecto, dime si quieres profundizar en algún punto específico, como:
+•	Arquitectura y flujo de datos
+•	Optimización de costos y límites de API (Groq / Cohere)
+•	Escalabilidad futura (por ejemplo, migración de memoria RAM a base de datos persistente)
+Probar sin personalización
+
+Justificación del vector store y embedings
+1. Elección del Vector Store: Simple Vector Store (In-Memory)
+La decisión de utilizar el almacenamiento vectorial en memoria RAM (Simple Vector Store bajo la clave vector_store_key) se justifica por las características del volumen de datos y la arquitectura del proyecto:
+•	Latencia mínima (Zero-Network Overhead): Al residir los vectores directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos (como Pinecone, Qdrant o Supabase), acelerando el tiempo de respuesta final al usuario.
+•	Cero costos de infraestructura y mantenimiento: Elimina la necesidad de provisionar, mantener o pagar por una base de datos vectorial externa, lo cual es óptimo cuando la fuente de conocimiento consiste en un documento centralizado de tamaño acotado (un archivo de Google Drive).
+•	Mitigación de volatilidad mediante automatización: Dado que la memoria RAM es volátil ante reinicios del servidor, la arquitectura compensa esta limitación mediante un flujo de ingesta automatizado con doble disparador: un evento de arranque (n8n instance started con espera preventiva) que reconstruye el índice automáticamente si el servicio se reinicia, y un disparador programado (Schedule Trigger Weekly) con reemplazo limpio (Clear Store) para mantener los datos sincronizados sin duplicados.
+________________________________________
+2. Elección del Modelo de Embeddings: Cohere embed-multilingual-v3.0
+Para transformar tanto el documento fuente como las consultas de los usuarios en representaciones matemáticas, se seleccionó embed-multilingual-v3.0 por cuatro razones técnicas clave:
+•	Especialización multilingüe nativa (1024 dimensiones): A diferencia de modelos entrenados mayoritariamente en inglés, embed-multilingual-v3.0 está optimizado para capturar matices semánticos, sinónimos y contexto en español, generando vectores densos de 1024 dimensiones que maximizan la precisión en la recuperación de información.
+•	Alineación exacta de métrica de similitud: El modelo está diseñado para operar óptimamente con similitud del coseno (Cosine Similarity), que es precisamente la métrica nativa que utiliza el Simple Vector Store de n8n para calcular la cercanía entre la pregunta del usuario y los fragmentos almacenados.
+•	Consistencia bidireccional (Ingesta y Consulta): Se emplea exactamente el mismo modelo tanto en el flujo de carga como en la herramienta de búsqueda del agente (buscar_en_RAG), garantizando que ambos espacios vectoriales sean idénticos y comparables.
+•	Viabilidad económica: El uso de la capa gratuita (Trial API) de Cohere cubre sobradamente la demanda de un documento único con actualizaciones semanales y consultas conversacionales, controlando los lotes de procesamiento (Batch Size acotado) para respetar los límites de tasa (Rate Limits).
+________________________________________
+3. Estrategia de Segmentación (Chunking)
+Para evitar que el modelo de embeddings trunque información (dado su límite estricto de 512 tokens de entrada), se implementó un Recursive Character Text Splitter en lugar de una división simple:
+•	Respeto de la estructura semántica: El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y oraciones) antes de cortar palabras, preservando la coherencia de cada idea.
+•	Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
+________________________________________
+Resumen de la Estrategia
+Componente	Tecnología / Parámetro	Justificación Técnica Principal
+Almacenamiento	Simple Vector Store (RAM)	Búsqueda instantánea sin latencia de red ni costos de infraestructura externa.
+Persistencia	Trigger Instance Started + Weekly	Garantiza disponibilidad tras reinicios y actualización periódica sin duplicación.
+Embeddings	Cohere embed-multilingual-v3.0	Alta precisión semántica en español (1024 dim) y compatibilidad nativa con similitud Coseno.
+Segmentación	Recursive Splitter (1200 / 180)	Evita el truncamiento por el límite de 512 tokens y conserva el contexto entre cortes.
+Si necesitas adaptar esta justificación para un informe académico, técnico o de negocio, dime si quieres que agreguemos una sección sobre criterios de migración futura (cuándo y por qué pasar de RAM a Supabase/Qdrant si crece el volumen de documentos).
+
