@@ -209,43 +209,47 @@ Validación de mensajes vacios: se agrega una expresión de respaldo en los nodo
 El proceso requiere un AI Agent con RAG porque un nodo de IA simple (como Basic LLM Chain) es lineal, solo recibe un texto y devuelve una respuesta basándose en su entrenamiento general, sin memoria, sin acceso a tus documentos privados y sin capacidad de interactuar con tus sistemas.
 En la arquitectura multicanal (Telegram, Formulario y Gmail) propuesta, un nodo simple resultaría insuficiente por cuatro razones técnicas concretas:
 
-1. Acceso dinámico a datos privados (Por qué hace falta RAG)
+###### 1. Acceso dinámico a datos privados (Por qué hace falta RAG)
 Con nodo simple: el modelo de lenguaje por sí solo no conoce los productos, precios ni políticas internas con lo cual habría que pegarle todo el documento con los datos dentro del prompt en cada consulta lo que generaría una rápida saturación de los límites de tokens por minuto de la capa gratuita de Groq, aumentando los tiempos de respuesta y alucinaciones.
 La ventaja del RAG: Al usar Simple Vector Store (buscar_en_RAG) con los embeddings de Cohere, el sistema filtra semánticamente y recupera únicamente los fragmentos (chunks) exactos relacionados con la duda del cliente, manteniendo el consumo de tokens bajo y permitiendo actualizar la base de conocimiento con solo editar el archivo en Google Drive.
 
-2. Autonomía para ejecutar acciones y usar herramientas (Por qué hace falta un AI Agent)
+###### 2. Autonomía para ejecutar acciones y usar herramientas (Por qué hace falta un AI Agent)
 Con nodo simple: Solo genera texto; no puede consultar bases de datos externas ni disparar flujos secundarios por iniciativa propia.
 La ventaja del AI Agent: El agente actúa como un orquestador que razona según la intención del mensaje, decide dinámicamente si debe buscar información en el RAG, consultar o registrar datos en Google Sheets (Clientes, buscar_contacto) o ejecutar el sub-workflow enviar_catalogo antes de redactar la respuesta final.
 
-3. Continuidad en la conversación (Memoria por sesión)
+###### 3. Continuidad en la conversación (Memoria por sesión)
 Con nodo simple: Cada mensaje es un evento aislado. Si un usuario pregunta por un artículo y luego consulta si tienen envio a domicilio ara ese articulo, un nodo simple no sabría de qué producto habla.
 La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
 
 ### Justificación del vector store y embedings 
 
 1. Elección del Vector Store: Simple Vector Store (In-Memory)
-La decisión de utilizar el almacenamiento vectorial en memoria RAM (Simple Vector Store bajo la clave vector_store_key) se justifica por las características del volumen de datos y la arquitectura del proyecto:
-•	Latencia mínima (Zero-Network Overhead): Al residir los vectores directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos (como Pinecone, Qdrant o Supabase), acelerando el tiempo de respuesta final al usuario.
-•	Cero costos de infraestructura y mantenimiento: Elimina la necesidad de provisionar, mantener o pagar por una base de datos vectorial externa, lo cual es óptimo cuando la fuente de conocimiento consiste en un documento centralizado de tamaño acotado (un archivo de Google Drive).
-•	Mitigación de volatilidad mediante automatización: Dado que la memoria RAM es volátil ante reinicios del servidor, la arquitectura compensa esta limitación mediante un flujo de ingesta automatizado con doble disparador: un evento de arranque (n8n instance started con espera preventiva) que reconstruye el índice automáticamente si el servicio se reinicia, y un disparador programado (Schedule Trigger Weekly) con reemplazo limpio (Clear Store) para mantener los datos sincronizados sin duplicados.
-________________________________________
+###### Latencia mínima (Zero-Network Overhead)
+Los vectores están directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos (como Pinecone, Qdrant o Supabase), acelerando el tiempo de respuesta final al usuario.
+###### Cero costos de infraestructura y mantenimiento
+Elimina la necesidad mantener o pagar una base de datos vectorial externa, lo cual es óptimo cuando la fuente de conocimiento consiste en un documento centralizado de tamaño acotado (un archivo de Google Drive).
+###### Mitigación de volatilidad mediante automatización
+Dado que la memoria RAM es volátil ante reinicios del servidor, la arquitectura compensa esta limitación mediante un flujo de ingesta automatizado: un evento de arranque (n8n instance started con espera preventiva) que reconstruye el índice automáticamente si el servicio se reinicia.
+
+
 2. Elección del Modelo de Embeddings: Cohere embed-multilingual-v3.0
-Para transformar tanto el documento fuente como las consultas de los usuarios en representaciones matemáticas, se seleccionó embed-multilingual-v3.0 por cuatro razones técnicas clave:
-•	Especialización multilingüe nativa (1024 dimensiones): A diferencia de modelos entrenados mayoritariamente en inglés, embed-multilingual-v3.0 está optimizado para capturar matices semánticos, sinónimos y contexto en español, generando vectores densos de 1024 dimensiones que maximizan la precisión en la recuperación de información.
-•	Alineación exacta de métrica de similitud: El modelo está diseñado para operar óptimamente con similitud del coseno (Cosine Similarity), que es precisamente la métrica nativa que utiliza el Simple Vector Store de n8n para calcular la cercanía entre la pregunta del usuario y los fragmentos almacenados.
-•	Consistencia bidireccional (Ingesta y Consulta): Se emplea exactamente el mismo modelo tanto en el flujo de carga como en la herramienta de búsqueda del agente (buscar_en_RAG), garantizando que ambos espacios vectoriales sean idénticos y comparables.
-•	Viabilidad económica: El uso de la capa gratuita (Trial API) de Cohere cubre sobradamente la demanda de un documento único con actualizaciones semanales y consultas conversacionales, controlando los lotes de procesamiento (Batch Size acotado) para respetar los límites de tasa (Rate Limits).
-________________________________________
+
+###### Especialización multilingüe nativa (1024 dimensiones) 
+A diferencia de modelos entrenados mayoritariamente en inglés, embed-multilingual-v3.0 está optimizado para capturar matices semánticos, sinónimos y contexto en español, generando vectores densos de 1024 dimensiones que maximizan la precisión en la recuperación de información.
+###### Alineación exacta de métrica de similitud
+El modelo está diseñado para operar óptimamente con similitud del coseno (Cosine Similarity), que es precisamente la métrica nativa que utiliza el Simple Vector Store de n8n para calcular la cercanía entre la pregunta del usuario y los fragmentos almacenados.
+###### Consistencia bidireccional (Ingesta y Consulta)
+Se emplea exactamente el mismo modelo tanto en el flujo de carga como en la herramienta de búsqueda del agente (buscar_en_RAG), garantizando que ambos espacios vectoriales sean idénticos y comparables.
+###### Viabilidad económica
+El uso de la capa gratuita (Trial API) de Cohere cubre sobradamente la demanda de un documento único con actualizaciones semanales y consultas conversacionales, controlando los lotes de procesamiento (Batch Size acotado) para respetar los límites de tasa (Rate Limits).
+
 3. Estrategia de Segmentación (Chunking)
+   
 Para evitar que el modelo de embeddings trunque información (dado su límite estricto de 512 tokens de entrada), se implementó un Recursive Character Text Splitter en lugar de una división simple:
-•	Respeto de la estructura semántica: El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y oraciones) antes de cortar palabras, preservando la coherencia de cada idea.
-•	Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
-________________________________________
-Resumen de la Estrategia
-Componente	Tecnología / Parámetro	Justificación Técnica Principal
-Almacenamiento	Simple Vector Store (RAM)	Búsqueda instantánea sin latencia de red ni costos de infraestructura externa.
-Persistencia	Trigger Instance Started + Weekly	Garantiza disponibilidad tras reinicios y actualización periódica sin duplicación.
-Embeddings	Cohere embed-multilingual-v3.0	Alta precisión semántica en español (1024 dim) y compatibilidad nativa con similitud Coseno.
-Segmentación	Recursive Splitter (1200 / 180)	Evita el truncamiento por el límite de 512 tokens y conserva el contexto entre cortes.
-Si necesitas adaptar esta justificación para un informe académico, técnico o de negocio, dime si quieres que agreguemos una sección sobre criterios de migración futura (cuándo y por qué pasar de RAM a Supabase/Qdrant si crece el volumen de documentos).
+###### Respeto de la estructura semántica: 
+El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y oraciones) antes de cortar palabras, preservando la coherencia de cada idea.
+###### Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): 
+Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
+
+
 
