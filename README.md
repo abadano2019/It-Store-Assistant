@@ -278,7 +278,7 @@ Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsAp
 
 <img width="879" height="583" alt="image" src="https://github.com/user-attachments/assets/2d69b537-a549-45e6-ab1a-f58ee086f33a" />
 
-<img width="694" height="588" alt="image" src="https://github.com/user-attachments/assets/6fd9dc01-e230-43a6-93e0-107f56811e20" />
+<img width="819" height="588" alt="image" src="https://github.com/user-attachments/assets/93f2b0c8-5c69-49e7-8c51-489f2910f2b1" />
 
 <img width="1030" height="369" alt="image" src="https://github.com/user-attachments/assets/7ecbb780-312b-4029-94b5-c6dfac3f65ee" />
 
