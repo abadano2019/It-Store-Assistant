@@ -284,6 +284,8 @@ Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsAp
 
 <img width="872" height="435" alt="image" src="https://github.com/user-attachments/assets/2134d0cb-5466-4551-a559-3deb08a2a7b6" />
 
+<img width="606" height="324" alt="image" src="https://github.com/user-attachments/assets/ceeffcc0-6928-4e58-9676-d5dbffd48a31" />
+
 <img width="557" height="367" alt="image" src="https://github.com/user-attachments/assets/741d624d-f346-4873-a992-c470dc6998e4" />
 
 
