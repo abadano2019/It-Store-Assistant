@@ -192,14 +192,14 @@ Con nodo simple: Solo genera texto; no puede consultar bases de datos externas n
 La ventaja del AI Agent: El agente actúa como un orquestador que razona según la intención del mensaje, decide dinámicamente si debe buscar información en el RAG, consultar o registrar datos en Google Sheets (Clientes, buscar_contacto) o ejecutar el sub-workflow enviar_catalogo antes de redactar la respuesta final.
 
 ###### 3. Continuidad en la conversación (Memoria por sesión)
-Con nodo simple: Cada mensaje es un evento aislado. Si un usuario pregunta por un artículo y luego consulta si tienen envio a domicilio ara ese articulo, un nodo simple no sabría de qué producto habla.
+Con nodo simple: Cada mensaje es un evento aislado. Si un usuario pregunta por un artículo y luego consulta si tienen envio a domicilio para ese articulo, un nodo simple no sabría de qué producto habla.
 La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
 
 ### J) Justificación del vector store y embedings 
 
 1. Elección del Vector Store: Simple Vector Store (In-Memory)
-###### Latencia mínima (Zero-Network Overhead)
-Los vectores están directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos (como Pinecone, Qdrant o Supabase), acelerando el tiempo de respuesta final al usuario.
+###### Latencia mínima
+Los vectores están directamente en la memoria RAM de la instancia de n8n, la búsqueda por similitud se ejecuta en milisegundos sin depender de llamadas de red hacia servidores externos, acelerando el tiempo de respuesta final al usuario.
 ###### Cero costos de infraestructura y mantenimiento
 Elimina la necesidad mantener o pagar una base de datos vectorial externa, lo cual es óptimo cuando la fuente de conocimiento consiste en un documento centralizado de tamaño acotado (un archivo de Google Drive).
 ###### Mitigación de volatilidad mediante automatización
@@ -225,7 +225,7 @@ El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y or
 ###### Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): 
 Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
 
-### K) Parte de la información para el RAG
+### K) Información para el RAG
 
 Preguntas Frecuentes (FAQ) – IT Store
 
