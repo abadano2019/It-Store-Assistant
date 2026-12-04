@@ -268,3 +268,6 @@ Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsAp
 
 
 <img width="869" height="713" alt="image" src="https://github.com/user-attachments/assets/8b381aa1-6d44-41ee-a45e-c75b48e6514a" />
+
+<img width="874" height="516" alt="image" src="https://github.com/user-attachments/assets/94db0303-0462-49de-b628-601c2e247848" />
+
