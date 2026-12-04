@@ -20,27 +20,27 @@ Solución propuesta: generar un flujo de automatización, con un Agente de IA co
 Inversión Inicial (Desarrollo e Integración): USD 2.500 corresponde a un único pago que Incluye diseño del flujo en plataforma de automatización n8n, base de conocimiento RAG con especificaciones de productos, conexión con base de clientes registrados e integración multicanal.
 Costo Operativo Mensual (Mantenimiento): USD 120 / mes. Incluye infraestructura en la nube, consumo de tokens de IA (LLM), APIs de mensajería y soporte técnico menor.
 
-Cálculo del Impacto Económico Mensual
+###### Cálculo del Impacto Económico Mensual
 
-1.	Ahorro Operativo (Eficiencia del Equipo)
+###### 1.	Ahorro Operativo (Eficiencia del Equipo)
 Consultas automatizadas al mes: 1.920 (80 % de 2.400).
 Consulta automatizadas al mes de las horas hombre hábiles: 1320
 Horas – hombre liberadas: 1320 x 6min/prod = 132 horas mes (equivalente a liberar el 38 % de la capacidad operativa del equipo actual para que se enfoquen en ventas complejas, postventa o gestión de pedidos).
 Horas-hombre liberadas: 132 horas/ Ahorro económico directo en tiempo: USD 1.124.64 / mes.(132h x usd 8.52/h)
 
-2.	Fuera de horario
+###### 2.	Fuera de horario
 Ventas recuperadas fuera de horario: 86,4 ventas/mes (8 % de conversión sobre las 1.080 consultas nocturnas/fines de semana que antes se enfriaban).
 Facturación adicional bruta: USD 7.344 / mes.
 Ganancia neta adicional (25 % margen): USD 1.836,00 / mes.
 
-3.	Balance Neto Mensual
+###### 3.	Balance Neto Mensual
 Beneficio\ Neto\ Mensual = USD 1.124.64 + USD 1.836,00 – USD 120,00 = USD 2840.64
 
-4.	Proyección de Retorno (12 Meses)
+###### 4.	Proyección de Retorno (12 Meses)
 
 <img width="649" height="185" alt="image" src="https://github.com/user-attachments/assets/ae3512ae-516e-46c1-bdee-bd01b0515b88" />
 
-5.	Beneficios Cualitativos y Escalabilidad
+###### 5.	Beneficios Cualitativos y Escalabilidad
 Escalabilidad sin aumento de plantilla. Permite incorporar nuevos canales digitales conectándolos al mismo motor central sin necesidad de contratar personal para turnos nocturnos.
 Envío dinámico de catálogo. Al vincular el agente con la bd de la empresa, los clientes registrados reciben siempre precios y disponibilidad reales.
 Reducción de costos ocultos. Evita el pago de horas extras o recargos nocturnos (que suelen encarecer la hora-hombre entre un 30 % y un 100 %).
