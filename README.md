@@ -65,9 +65,8 @@ Cuándo falla: Si el negocio mutara hacia proyectos corporativos a medida donde 
 Si IT Store cambia precios o stock manualmente diez veces al día sin integrarlo a un sistema, mantener sincronizada la base de conocimiento del agente costaría más horas-hombre de administración que responder las consultas directamente.
 
 ###### 4. Sobredimensionamiento tecnológico (Sobreingeniería)
-Cuando el costo mensual de infraestructura, licencias empresariales o consumo de modelos de IA súper pesados (OPEX) supera el ahorro generado.
-
-Punto de quiebre financiero: Si el costo operativo mensual subiera por encima de los USD 1.100 – USD 1.300 (por ejemplo, usando herramientas con cobro alto por conversación sumado a bajo ticket promedio), el margen neto de las ventas recuperadas no alcanzaría a cubrir el mantenimiento del sistema.
+Cuando el costo mensual de infraestructura, licencias empresariales o consumo de modelos de IA súper pesados supera el ahorro generado.
+El punto de quiebre financiero se daría si el costo operativo mensual subiera por encima de los USD 1.100 – USD 1.300 (por ejemplo, usando herramientas con cobro alto por conversación sumado a bajo ticket promedio), el margen neto de las ventas recuperadas no alcanzaría a cubrir el mantenimiento del sistema.
 
 ### B) ¿Modelo local o en la nube?
 
@@ -81,7 +80,7 @@ Con un promedio de 80 consultas diarias (unas 2.400 al mes, en promedio unos 1.5
 Para ejecutar un modelo capaz de razonar bien en español y usar herramientas (Tool Calling para buscar en el catálogo) sin latencia alta en un servicio 7x24, IT Store necesitaría comprar un servidor dedicado con GPU (ej. NVIDIA RTX 4090 o similar, con al menos 24 GB de VRAM). Eso suma USD 2.500 a USD 3.500 extra de CAPEX, duplicando la inversión inicial, más costos de electricidad, refrigeración y mantenimiento técnico. El modelo local recién empieza a ser más rentable que la nube cuando el volumen supera las 50.000 – 100.000 consultas mensuales.
 ###### 3. Privacidad de los datos que maneja el proceso
 Naturaleza de los datos de IT Store: El agente maneja información pública o semi-pública (especificaciones de artículos tecnológicos, precios de lista, disponibilidad de stock) y datos de contacto básicos para validar si un cliente está registrado y enviarle el catálogo. No procesa historias clínicas, datos bancarios sensibles ni secretos industriales críticos.
-###### 4. Mitigación de la privacidad suficiente en la nub
+###### 4. Mitigación de la privacidad suficiente en la nube
 Al consumir modelos mediante API empresarial (OpenAI, Google Vertex/AI Studio, Anthropic, etc.), los proveedores garantizan por contrato que los datos enviados no se utilizan para entrenar modelos públicos y viajan cifrados. En este contexto, el riesgo de privacidad es bajo y no justifica el sobrecosto de aislar la infraestructura on-premise.
    
 ### C) Diagrama de flujo
@@ -133,7 +132,8 @@ Sos el asistente virtual de la empresa IT Store, empresa de artículos de inform
 - Horario: lunes a viernes de 7 a 21; sábados de 7 a 13; domingos y feriados, cerrado.
 
 ## 1. Reglas Especiales y Condicionales
-• CATALOGO: Si solicitan enviar, reenviar, actualizar el catálogo debes solicitar número de documento y nombre, para luego validarlo en la herramienta clientes. Si el cliente existe se puede enviar el catálogo y responde que será enviado al mail que tenesregistrado, si no existe, envía un mensaje diciendo que no es un cliente registrado para el envío del catálogo. 
+1. CATALOGO: Si solicitan enviar, reenviar, actualizar el catálogo debes solicitar número de documento y nombre, para luego validarlo en la herramienta clientes. Si el cliente existe se puede enviar el catálogo y responde que será enviado al mail que tenesregistrado, si no existe, envía un mensaje diciendo que no es un cliente registrado para el envío del catálogo. 
+2. Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos"
 
 ## Herramientas
 - clientes: úsala para validar si la persona que envía mensaje es un cliente registrado en la empresa. Si el documento no coincide con los registrados en la herramienta clientes, responde que no es cliente registrado.
@@ -157,17 +157,19 @@ Español rioplatense, cálido y breve: máximo tres oraciones, porque se lee en 
 La arquitectura se centraliza en tres disparadores como punto de ingreso de datos (Telegram, Formulario de contacto, y correos de Gmail), utiliza un AI Agent conectado a Groq + Cohere + Simple Vector Store (buscar_en_RAG), y un Switch de salida para organizar las salidas.
 Los puntos críticos de fallo a tener en cuenta para el manejo de errores son:
 
-###### 1. Fallos en las APIs externas (Groq, Cohere Trial y Google Sheets)
+###### 1. Fallos en las APIs externas (Groq, Cohere y Google Sheets)
 Si alguna de las API devuelve un error 429 Too Many Requests o 503 Service Unavailable, el AI Agent detendrá toda la ejecución y el usuario no recibirá ningún aviso por Telegram ni por correo. Además, las herramientas de Google Sheets (Clientes y buscar_contacto) y el sub-workflow (enviar_catalogo) también pueden fallar por cuotas de API.
+
 ###### Para mitigarlo:
 A.	Activar Retry On Fail: En el nodo AI Agent (en la pestaña Settings), se activa Retry On Fail con Max Tries: 3 y Wait Between Tries 3000 ms. Esto absorbe automáticamente microcortes o límites momentáneos de Groq/Cohere.
 B.	Activar salida de error (Continue Using Error Output): En el mismo nodo AI Agent (Settings > On Error), se selecciona Continue (using error output). Esto creará una segunda salida roja en el nodo del agente, la conecta a un mensaje de respuesta amigable ("En este momento tengo alta demanda, por favor intenta de nuevo en unos minutos").
 
 ###### 2. Riesgos y "Timeouts" en el Vector Store (buscar_en_RAG)
-A.	El mayor riesgo es la pérdida total en memoria: si el servidor de n8n se reinicia o actualiza, la memoria RAM se vacía por completo. El nodo buscar_en_RAG no dará timeout, pero devolverá 0 documentos siempre, haciendo que el agente diga que no sabe nada aunque el flujo parezca funcionar. 
-B.	Timeout / Bloqueo de herramienta: Si el subnodo Embeddings Cohere (búsqueda) tarda demasiado o falla al generar el vector de la pregunta, el agente puede quedar esperando o abortar.
+El mayor riesgo es la pérdida total en memoria: si el servidor de n8n se reinicia o actualiza, la memoria RAM se vacía por completo. El nodo buscar_en_RAG, no dará timeout, pero devolverá 0 documentos siempre, haciendo que el agente diga que no sabe nada aunque el flujo parezca funcionar. 
+Timeout / Bloqueo de herramienta: Si el subnodo Embeddings Cohere (búsqueda) tarda demasiado o falla al generar el vector de la pregunta, el agente puede quedar esperando o abortar.
+
 ###### Para mitigarlo:
-En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG. Tomar en cuenta a mediano plazo, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren tus datos.
+En el subnodo buscar_en_RAG, se setea la Memory Key a (vector_store_key) y en el System Message del agente se agrega una regla explícita: "Si la herramienta buscar_en_RAG devuelve vacío o falla, indica que no pudiste consultar el catálogo en este momento en lugar de inventar precios o productos". Se agrega un trigger n8n instance starter en el flujo de la base vectorial para que al reiniciarse el flujo se cargue el RAG. Otra opción sería, migra este nodo a Supabase o Qdrant para evitar que los reinicios borren los datos.
 
 ###### 3. Respuestas nulas, vacías o mal formateadas del LLM (Groq)
 A. Si Groq Chat Model devuelve una respuesta vacía (""), null, o si se queda atrapado llamando a una herramienta sin generar texto final, el AI Agent pasará un campo output vacío al Switch. Cuando el Switch intente enviar ese texto vacío a Telegram (sendMessage) o Gmail (send), esas APIs fallarán con un error 400 Bad Request (message text is empty).
