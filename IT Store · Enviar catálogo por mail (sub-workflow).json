@@ -1,0 +1,152 @@
+{
+  "name": "IT Store · Enviar catálogo por mail (sub-workflow)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough",
+        "returnOutput": "allRuns"
+      },
+      "id": "8355ad5d-02ae-49c5-86a5-f41f1b5b065f",
+      "name": "Recibir datos del cliente",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1uhxJGzPnhsfHmvnvDDlCL-lifn-XKjyQ",
+          "mode": "list",
+          "cachedResultName": "Catalogo_12-26.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/1uhxJGzPnhsfHmvnvDDlCL-lifn-XKjyQ/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "data",
+          "fileName": "Catalogo IT Store.pdf"
+        }
+      },
+      "id": "3e943544-bfd9-4667-8752-2c8b3a6b4a74",
+      "name": "Descargar catálogo",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "rOSpidzH1IvpfMnp",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Recibir datos del cliente').item.json.email }}",
+        "subject": "Catálogo IT Store",
+        "emailType": "text",
+        "message": "=Hola {{ $('Recibir datos del cliente').item.json.nombre }},\n\nTe enviamos adjunto el catálogo actualizado de IT Store.\n\nSaludos,\nIT Store",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "id": "2db5ce9d-d420-4268-9e33-a1fcba411233",
+      "name": "Enviar mail con catálogo",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "761d28ea-a892-48a9-a526-ae24e590c3fa",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "szq6uLCaSRiahhqu",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "resultado",
+              "type": "string",
+              "value": "=Catálogo enviado a {{ $('Recibir datos del cliente').item.json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8aa3f199-c4b0-4b0e-9067-195245fa6452",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Recibir datos del cliente": {
+      "main": [
+        [
+          {
+            "node": "Descargar catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar catálogo": {
+      "main": [
+        [
+          {
+            "node": "Enviar mail con catálogo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar mail con catálogo": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0c1ef874-8e7e-46a5-957e-6c4e2fa84fae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "254503d5908981da7d0a88b491ad0f859f9cb91ac09393a994b703df9dbe8a87"
+  },
+  "nodeGroups": [],
+  "id": "T3ZLn0abnEpNViLy",
+  "tags": []
+}
