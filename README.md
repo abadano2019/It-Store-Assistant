@@ -53,35 +53,36 @@ En el escenario actual de IT Store (hoy con 2 personas en turnos de 8 horas), es
 #### 3. Limites del ROI	¿En qué punto deja de tener sentido automatizar?
    
 El retorno de inversión pierde sentido cuando se cruza alguno de estos cuatro umbrales críticos:
-1. Volumen de consultas demasiado bajo (Umbral de masa crítica)
+###### 1. Volumen de consultas demasiado bajo (Umbral de masa crítica)
 Si IT Store recibiera muy pocas consultas (por ejemplo, menos de 15 o 20 por día) y casi todas ocurrieran en horario comercial, el equipo actual de 2 personas tendría capacidad ociosa para absorberlas.
 Efecto en el ROI: El ahorro en horas-hombre sería marginal y el Payback se estiraría a más de 18 o 24 meses, volviendo innecesaria la inversión inicial (CAPEX) de USD 2.500.
 
-2. Complejidad técnica extrema y baja repetitividad (La regla del 80/20 invertida)
+###### 2. Complejidad técnica extrema y baja repetitividad (La regla del 80/20 invertida)
 El ROI del informe asume que el 80 % de las consultas son repetitivas (precios, stock, envío de catálogo, compatibilidades básicas).
 Cuándo falla: Si el negocio mutara hacia proyectos corporativos a medida donde cada consulta requiere diseño de arquitectura, cotización personalizada o negociación caso por caso, la tasa de automatización caería por debajo del 25 % – 30 %. El agente terminaría derivando casi todo a los humanos, sumando un paso burocrático sin ahorrar tiempo.
 
-3. Datos maestros desactualizados (Costo de mantenimiento oculto)
-Un agente que envía catálogos y precios necesita una fuente de verdad limpia (ERP, planilla sincronizada o base de datos).
-Cuándo falla: Si IT Store cambia precios o stock manualmente diez veces al día sin integrarlo a un sistema, mantener sincronizada la base de conocimiento del agente costaría más horas-hombre de administración que responder las consultas directamente.
+###### 3. Datos maestros desactualizados (Costo de mantenimiento oculto)
+Si IT Store cambia precios o stock manualmente diez veces al día sin integrarlo a un sistema, mantener sincronizada la base de conocimiento del agente costaría más horas-hombre de administración que responder las consultas directamente.
 
-4. Sobredimensionamiento tecnológico (Sobreingeniería)
+###### 4. Sobredimensionamiento tecnológico (Sobreingeniería)
 Cuando el costo mensual de infraestructura, licencias empresariales o consumo de modelos de IA súper pesados (OPEX) supera el ahorro generado.
 
-Punto de quiebre financiero: Si el OPEX mensual subiera por encima de los USD 1.100 – USD 1.300 (por ejemplo, usando herramientas con cobro alto por conversación sumado a bajo ticket promedio), el margen neto de las ventas recuperadas no alcanzaría a cubrir el mantenimiento del sistema.
-Resumen ejecutivo para tu presentación
-"El modelo manual escala sumando sueldos; el modelo automatizado escala sumando capacidad de cómputo. Mientras el volumen supere las 25 consultas diarias y al menos el 60 % sean preguntas frecuentes o solicitud de catálogo, la automatización mantiene un ROI positivo y protege los márgenes de la empresa frente a picos de demanda."
+Punto de quiebre financiero: Si el costo operativo mensual subiera por encima de los USD 1.100 – USD 1.300 (por ejemplo, usando herramientas con cobro alto por conversación sumado a bajo ticket promedio), el margen neto de las ventas recuperadas no alcanzaría a cubrir el mantenimiento del sistema.
 
 ### B) ¿Modelo local o en la nube?
 
-Se requiere de una arquitectura en la nube ya que se necesita alta disponibilidad de los servicios. La empresa no cuenta con personal calificado para el mantenimiento de los equipos destinados a la automatización, ya sea por desperfectos de hardward, actualización, problemas de configuraciones, caídas de servicios, etc. Tampoco cuenta con equipos específicos para la ejecución en producción de la automatización, con lo cual debería invertir en infraestructura lo cual no está previsto. Se requiere buena respuesta ante las consultas de los clientes para mantener la imagen corporativa. Desde el punto de vista de la privacidad de los datos, si bien se manejan datos de clientes, el manejo de los mismos es mínimo y se cuenta con un contrato de confidencialidad con la empresa proveedora del servicio en la nube la cual implementa los protocolos de seguridad correspondientes, el resto de los datos que se intercambian son de uso público. Se asume el costo por los servicios en la nube ya que además de los puntos ya mencionados se esperan un aumento en las ventas y en los clientes registrados.
+Se requiere de una arquitectura en la nube, que brinde alta disponibilidad de los servicios. La empresa no cuenta con personal calificado para el mantenimiento de los equipos destinados a la automatización, ya sea por desperfectos de hardward, actualización, problemas de configuraciones, caídas de servicios, etc. Tampoco cuenta con equipos específicos para la ejecución en producción de la automatización, con lo cual debería invertir en infraestructura y personal calificado, lo cual no está previsto. Se requiere buena respuesta ante las consultas de los clientes para mantener la imagen corporativa. Desde el punto de vista de la privacidad de los datos, si bien se manejan datos de clientes, el manejo de los mismos es mínimo y se cuenta con un contrato de confidencialidad con la empresa proveedora del servicio en la nube la cual implementa los protocolos de seguridad correspondientes, el resto de los datos que se intercambian son de uso público. Se asume el costo por los servicios en la nube ya que además de los puntos ya mencionados se esperan un aumento en las ventas y en los clientes registrados.
 
 Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniendo en cuenta de que se necesita un servicio 7x24, alta concurrencia fuera de hora y envío de catálogos, con un estimado de 2.400 consultas/mes, 
 
-1. Costo según el volumen esperado (2.400 consultas/mes): Modelo en la Nube (Ganador para este volumen): Con un promedio de 80 consultas diarias (unas 2.400 al mes, en promedio unos 1.500 tokens por conversación entre historial, prompt y fragmentos del catálogo), el gasto mensual en APIs de modelos ligeros ronda los USD 5 a USD 15 al mes, con lo cual estamos dentro del presupuesto operativo previsto de USD 120/mes.
-2. Suponiendo que se utilizara un modelo local con Ollama: Para ejecutar un modelo capaz de razonar bien en español y usar herramientas (Tool Calling para buscar en el catálogo) sin latencia alta en un servicio 7x24, IT Store necesitaría comprar un servidor dedicado con GPU (ej. NVIDIA RTX 4090 o similar, con al menos 24 GB de VRAM). Eso suma USD 2.500 a USD 3.500 extra de CAPEX, duplicando la inversión inicial, más costos de electricidad, refrigeración y mantenimiento técnico. El modelo local recién empieza a ser más rentable que la nube cuando el volumen supera las 50.000 – 100.000 consultas mensuales.
-3. Privacidad de los datos que maneja el proceso: Naturaleza de los datos de IT Store: El agente maneja información pública o semi-pública (especificaciones de artículos tecnológicos, precios de lista, disponibilidad de stock) y datos de contacto básicos para validar si un cliente está registrado y enviarle el catálogo. No procesa historias clínicas, datos bancarios sensibles ni secretos industriales críticos.
-4. Mitigación de la privacidad suficiente en la nube: Al consumir modelos mediante API empresarial (OpenAI, Google Vertex/AI Studio, Anthropic, etc.), los proveedores garantizan por contrato que los datos enviados no se utilizan para entrenar modelos públicos y viajan cifrados. En este contexto, el riesgo de privacidad es bajo y no justifica el sobrecosto de aislar la infraestructura on-premise.
+###### 1. Costo según el volumen esperado (2.400 consultas/mes). 
+Con un promedio de 80 consultas diarias (unas 2.400 al mes, en promedio unos 1.500 tokens por conversación entre historial, prompt y fragmentos del catálogo), el gasto mensual en APIs de modelos ligeros ronda los USD 5 a USD 15 al mes, con lo cual estamos dentro del presupuesto operativo previsto de USD 120/mes.
+###### 2. Suponiendo que se utilizara un modelo local con Ollama
+Para ejecutar un modelo capaz de razonar bien en español y usar herramientas (Tool Calling para buscar en el catálogo) sin latencia alta en un servicio 7x24, IT Store necesitaría comprar un servidor dedicado con GPU (ej. NVIDIA RTX 4090 o similar, con al menos 24 GB de VRAM). Eso suma USD 2.500 a USD 3.500 extra de CAPEX, duplicando la inversión inicial, más costos de electricidad, refrigeración y mantenimiento técnico. El modelo local recién empieza a ser más rentable que la nube cuando el volumen supera las 50.000 – 100.000 consultas mensuales.
+###### 3. Privacidad de los datos que maneja el proceso
+Naturaleza de los datos de IT Store: El agente maneja información pública o semi-pública (especificaciones de artículos tecnológicos, precios de lista, disponibilidad de stock) y datos de contacto básicos para validar si un cliente está registrado y enviarle el catálogo. No procesa historias clínicas, datos bancarios sensibles ni secretos industriales críticos.
+###### 4. Mitigación de la privacidad suficiente en la nub
+Al consumir modelos mediante API empresarial (OpenAI, Google Vertex/AI Studio, Anthropic, etc.), los proveedores garantizan por contrato que los datos enviados no se utilizan para entrenar modelos públicos y viajan cifrados. En este contexto, el riesgo de privacidad es bajo y no justifica el sobrecosto de aislar la infraestructura on-premise.
    
 ### C) Diagrama de flujo
 
@@ -95,7 +96,7 @@ Para el agente principal de IT Store, se selecciona openia/gpt-oss-120b, teniend
 
 ### D) Implementación del Pipeline de Ingesta y Recuperación
 
-Para este caso utilizamos un archivo almacenado en Google Drive (otra variante a la vista en clase) con el nombre rag, con lo cual se puede modificar datos existenes o actualizar con nuevos datos frecuentes y volver a ejecutar el flujo para actualizar la BD.  
+Para este caso utilizamos un archivo almacenado en Google Drive (otra variante a la vista en clase) con el nombre rag-catalogo, con lo cual se puede modificar datos existenes o actualizar con nuevos datos frecuentes y volver a ejecutar el flujo para actualizar la BD.  
 
 <img width="890" height="146" alt="image" src="https://github.com/user-attachments/assets/1829b2ad-60e6-4a20-95de-20fc12b6f5cb" />
 
@@ -222,7 +223,7 @@ El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y or
 ###### Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): 
 Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
 
-### K) Información para el RAG
+### K) Parte de la información para el RAG
 
 Preguntas Frecuentes (FAQ) – IT Store
 
