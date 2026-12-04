@@ -4,13 +4,13 @@
 ### A) Definición del Caso de Negocio
 #### 1.	Caso de uso:
 
-El caso de estudio se centra en el desarrollo de un Workflow para automatizar la atención de clientes por canales digitales de la empresa IT Store, empresa de venta de artículos de tecnología, la cual recibe consultas por múltiples canales ya definidos y no se descarta agregar nuevos en un futuro cercano. El principal punto de dolor que presenta hoy en día la empresa es una alta carga de consultas sobre todo en horas en que la empresa está cerrada. Se solicita desarrollar un agente que responda preguntas de todo tipo, además deberá enviar el catálogo actualizado de los productos de la empresa a los clientes registrados. Se requiere que el servicio sea en horario extendido para cubrir la alta demanda de consulta fuera de hora con lo cual se está pensando en un servicio 7 x 24.
+El caso de estudio se centra en el desarrollo de un Workflow para automatizar la atención de clientes por canales digitales de la empresa IT Store, empresa de venta de artículos de tecnología, la cual recibe consultas por múltiples canales ya definidos pero que no descarta agregar nuevos en un futuro cercano. El principal punto de dolor que presenta la empresa hoy en día es la falta de atención de consultas sobre todo en horas en que la empresa está cerrada. Se solicita desarrollar un agente que responda preguntas de todo tipo, además deberá enviar el catálogo actualizado de los productos de la empresa a los clientes registrados. Se requiere que el servicio sea en horario extendido para cubrir la alta demanda de consulta fuera de hora, servicio 7 x 24.
 
 #### 2.	ROI
 
 Actualmente, IT Store opera con un equipo de 2 personas de atención al cliente en turnos de 8 horas (16 horas-hombre diarias). Este esquema cubre únicamente un tercio del día (el horario comercial), dejando descubiertas 16 horas diarias y los fines de semana.
-Principal punto de dolor. Acumulación de consultas fuera de horario, pérdida de intención de compra por demoras en respuestas, falta de acceso inmediato al catálogo actualizado de productos.
-Solución propuesta. Generar un flujo de automatización, con un Agente de IA conectado a los canales digitales actuales capaz de resolver dudas técnicas o comerciales en tiempo real, enviar el catálogo de forma dinámica  a clientes registrados las 24 horas, los 7 días de la semana.
+El principal punto de dolor corresponde a una gran acumulación de consultas fuera de horario, pérdida de intención de compra por demoras en respuestas, falta de acceso inmediato al catálogo actualizado de productos.
+Solución propuesta: generar un flujo de automatización, con un Agente de IA conectado a los canales digitales actuales capaz de resolver dudas técnicas o comerciales en tiempo real, enviar el catálogo de forma dinámica  a clientes registrados las 24 horas, los 7 días de la semana.
 
 ##### Detalle de costos:
 
