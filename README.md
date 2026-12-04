@@ -175,7 +175,7 @@ B. Riesgo de saturación de memoria (Simple Memory): Si un usuario escribe mensa
 Limitar la ventana de memoria: En el subnodo Simple Memory, se configura Context Window Length en 5 (para que solo recuerde los últimos 5 mensajes y no sature los tokens de Groq).
 Validación de mensajes vacios: se agrega una expresión de respaldo en los nodos de salida (Responder por Telegram y Gmail), "Por algún motivo que desconocemos no hemos recibo tu mensaje, por favor vuelve a enviarlo en unos minutos" así garantizas que nunca se envíe un mensaje vacío.
 
-### Justificación de porque se requiere un Agente IA con RAG
+### I) Justificación de porque se requiere un Agente IA con RAG
 
 El proceso requiere un AI Agent con RAG porque un nodo de IA simple (como Basic LLM Chain) es lineal, solo recibe un texto y devuelve una respuesta basándose en su entrenamiento general, sin memoria, sin acceso a tus documentos privados y sin capacidad de interactuar con tus sistemas.
 En la arquitectura multicanal (Telegram, Formulario y Gmail) propuesta, un nodo simple resultaría insuficiente por cuatro razones técnicas concretas:
@@ -192,7 +192,7 @@ La ventaja del AI Agent: El agente actúa como un orquestador que razona según 
 Con nodo simple: Cada mensaje es un evento aislado. Si un usuario pregunta por un artículo y luego consulta si tienen envio a domicilio ara ese articulo, un nodo simple no sabría de qué producto habla.
 La ventaja del AI Agent: Gracias a la conexión con Simple Memory, el agente conserva el historial reciente de cada usuario por separado, permitiendo conversaciones naturales de ida y vuelta sin perder el hilo.
 
-### Justificación del vector store y embedings 
+### J) Justificación del vector store y embedings 
 
 1. Elección del Vector Store: Simple Vector Store (In-Memory)
 ###### Latencia mínima (Zero-Network Overhead)
@@ -222,7 +222,7 @@ El divisor recursivo prioriza cortes naturales (párrafos, saltos de línea y or
 ###### Dimensionamiento calibrado (Chunk Size: 1200 / Overlap: 180): 
 Un tamaño de 1200 caracteres equivale aproximadamente a 300–350 tokens en español, dejando un margen de seguridad cómodo por debajo del techo de 512 tokens de Cohere. Por su parte, la superposición del 15% (180 caracteres) asegura continuidad contextual entre fragmentos consecutivos, evitando que una respuesta quede partida a la mitad.
 
-### Información para el RAG
+### K) Información para el RAG
 
 Preguntas Frecuentes (FAQ) – IT Store
 
@@ -266,8 +266,14 @@ Sí, contamos con taller propio para diagnóstico, mantenimiento preventivo, lim
 •	No sé qué producto elegir, ¿me pueden asesorar?
 Por supuesto. Nuestro equipo de especialistas está disponible por chat, WhatsApp o en nuestra tienda física para ayudarte a elegir el equipo que mejor se adapte a tu presupuesto y necesidades.
 
+### L) Ejemplos de ejecuciones / salidas
 
 <img width="869" height="713" alt="image" src="https://github.com/user-attachments/assets/8b381aa1-6d44-41ee-a45e-c75b48e6514a" />
 
-<img width="874" height="516" alt="image" src="https://github.com/user-attachments/assets/94db0303-0462-49de-b628-601c2e247848" />
+<img width="890" height="443" alt="image" src="https://github.com/user-attachments/assets/2f6f5768-d081-434c-aa63-d0fdd02ff6e8" />
+
+<img width="874" height="516" alt="image" src="https://github.com/user-attachments/assets/c83c725f-5544-4599-bc01-005795c0c2c6" />
+
+<img width="890" height="699" alt="image" src="https://github.com/user-attachments/assets/a36d86b4-19b5-4f10-86e3-bf3a2b452843" />
+
 
