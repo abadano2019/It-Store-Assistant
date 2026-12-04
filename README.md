@@ -4,7 +4,7 @@
 ### A) Definición del Caso de Negocio
 #### 1.	Caso de uso:
 
-El caso de estudio se centrará en el desarrollo de la automatización de la atención de clientes por canales digitales de la empresa IT Store, empresa de venta de artículos de tecnología, la cual recibe consultas por múltiples canales ya definidos y no se descarta agregar nuevos en un futuro cercano. El principal punto de dolor que presenta hoy en día la empresa es una alta carga de consultas sobre todo en horas en que la empresa está cerrada. Se solicita desarrollar un agente que responda preguntas de todo tipo, además deberá enviar el catálogo actualizado de los productos de la empresa a los clientes registrados. Se requiere que el servicio sea en horario extendido para cubrir la alta demanda de consulta fuera de hora con lo cual se está pensando en un servicio 7 x 24.
+El caso de estudio se centra en el desarrollo de un Workflow para automatizar la atención de clientes por canales digitales de la empresa IT Store, empresa de venta de artículos de tecnología, la cual recibe consultas por múltiples canales ya definidos y no se descarta agregar nuevos en un futuro cercano. El principal punto de dolor que presenta hoy en día la empresa es una alta carga de consultas sobre todo en horas en que la empresa está cerrada. Se solicita desarrollar un agente que responda preguntas de todo tipo, además deberá enviar el catálogo actualizado de los productos de la empresa a los clientes registrados. Se requiere que el servicio sea en horario extendido para cubrir la alta demanda de consulta fuera de hora con lo cual se está pensando en un servicio 7 x 24.
 
 #### 2.	ROI
 
